@@ -88,22 +88,24 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
     return true;
   }
   function acknowledgement(operationId){return {type:'bullet_points_manual_ack',sessionId,operationId,connectionGeneration,revision,visibleCount};}
-  function validCommand(data){
-    if(!data||typeof data!=='object'||data.sessionId!==sessionId||data.connectionGeneration!==connectionGeneration||
-      !/^bullet-manual-op-[a-z0-9]+$/.test(String(data.operationId))||!Number.isSafeInteger(data.revision)||
-      !Number.isSafeInteger(data.expectedVisibleCount))return false;
-    const direction=data.type==='bullet_points_manual_next'?1:data.type==='bullet_points_manual_previous'?-1:0;
-    return direction!==0&&data.revision===revision+1&&data.expectedVisibleCount===visibleCount+direction&&
-      data.expectedVisibleCount>=1&&data.expectedVisibleCount<=rows.length;
-  }
   function apply(data){
-    const cached=applied.get(data&&data.operationId);
-    if(cached){send(cached);return;}
-    if(!validCommand(data))return;
+    if(!data||typeof data!=='object'||data.sessionId!==sessionId||data.connectionGeneration!==connectionGeneration||
+      typeof data.operationId!=='string'||!/^bullet-manual-op-[a-z0-9]+$/.test(data.operationId)||
+      !Number.isSafeInteger(data.revision)||!Number.isSafeInteger(data.expectedVisibleCount)||
+      data.expectedVisibleCount<1||data.expectedVisibleCount>rows.length)return;
+    const direction=data.type==='bullet_points_manual_next'?1:data.type==='bullet_points_manual_previous'?-1:0;
+    if(!direction)return;
+    const cached=applied.get(data.operationId);
+    if(cached){
+      if(data.type===cached.type&&data.revision===cached.ack.revision&&
+        data.expectedVisibleCount===cached.ack.visibleCount)send(cached.ack);
+      return;
+    }
+    if(data.revision!==revision+1||data.expectedVisibleCount!==visibleCount+direction)return;
     visibleCount=data.expectedVisibleCount;revision=data.revision;
     rows.forEach((row,index)=>row.classList.toggle('visible',index<visibleCount));
     void stage.offsetHeight;
-    const ack=acknowledgement(data.operationId);applied.set(data.operationId,ack);send(ack);
+    const ack=acknowledgement(data.operationId);applied.set(data.operationId,{type:data.type,ack});send(ack);
   }
   function scheduleReconnect(current){
     if(unloading||authenticationBlocked||socket!==current||reconnectTimer!==null)return;
