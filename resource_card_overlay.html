@@ -130,13 +130,22 @@
 			return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
 		}
 
+		function displayHostname(value, parsed) {
+			var match = typeof value === 'string' &&
+				/^https:\/\/(\[[0-9a-f:.]+\]|[a-z0-9._-]+)(?=[:/?#]|$)/i.exec(value.trim());
+			return match && match[1].toLowerCase() === parsed.hostname ? match[1] : parsed.hostname;
+		}
+
 		function validateResource(resource) {
+			var parsed = httpsUrl(resource && resource.url);
 			if (!resource || !text(resource.title, 100) || !text(resource.description, 240) ||
-				!text(resource.availability, 120) || !httpsUrl(resource.url)) return null;
+				!text(resource.availability, 120) || !parsed) return null;
 			return {
 				title: text(resource.title, 100),
 				description: text(resource.description, 240),
-				url: httpsUrl(resource.url).href,
+				url: parsed.href,
+				urlDisplay: parsed.protocol + '//' + displayHostname(resource.url, parsed) +
+					parsed.href.slice(parsed.protocol.length + 2 + parsed.hostname.length),
 				accessCode: text(resource.accessCode, 80),
 				availability: text(resource.availability, 120),
 				qr: resource.qr === true
@@ -208,7 +217,7 @@
 			document.getElementById('invalid').style.display = 'none';
 			document.getElementById('title').textContent = resource.title;
 			document.getElementById('description').textContent = resource.description;
-			document.getElementById('url').textContent = resource.url;
+			document.getElementById('url').textContent = resource.urlDisplay;
 			document.getElementById('availability-value').textContent = resource.availability;
 			var access = document.getElementById('access');
 			access.style.display = resource.accessCode ? 'block' : 'none';

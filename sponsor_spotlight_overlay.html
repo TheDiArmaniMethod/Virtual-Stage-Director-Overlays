@@ -296,6 +296,12 @@
 			}
 		}
 
+		function displayHostname(value, parsed) {
+			var match = typeof value === 'string' &&
+				/^https:\/\/(\[[0-9a-f:.]+\]|[a-z0-9._-]+)(?=[:/?#]|$)/i.exec(value.trim());
+			return match && match[1].toLowerCase() === parsed.hostname ? match[1] : parsed.hostname;
+		}
+
 		function hex(value, fallback) {
 			return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ?
 				value : fallback;
@@ -335,7 +341,8 @@
 				message: message,
 				logoUrl: logoUrl.href,
 				websiteUrl: websiteUrl.href,
-				websiteDisplay: websiteUrl.host +
+				websiteDisplay: displayHostname(payload.websiteUrl, websiteUrl) +
+					(websiteUrl.port ? ':' + websiteUrl.port : '') +
 					(websiteUrl.pathname === '/' ? '' : websiteUrl.pathname) +
 					websiteUrl.search,
 				qr: payload.qr === true,
