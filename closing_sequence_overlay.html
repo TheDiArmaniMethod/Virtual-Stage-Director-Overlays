@@ -50,6 +50,19 @@
 		#logo { display:none; max-width:320px; max-height:270px; margin:0 auto 24px; object-fit:contain; }
 		#logo.visible { display:block; }
 		#counter { position:absolute; right:54px; bottom:34px; color:var(--text); opacity:.7; font-size:24px; font-weight:700; letter-spacing:.08em; }
+		#card.next-with-qr #page-content {
+			display:grid;
+			grid-template-columns:minmax(0,1fr) 360px;
+			grid-template-rows:auto auto 1fr;
+			column-gap:58px;
+			align-items:start;
+		}
+		#card.next-with-qr #content { display:contents; }
+		#card.next-with-qr #eyebrow { grid-area:1 / 1; }
+		#card.next-with-qr #heading { grid-area:2 / 1; text-wrap:balance; }
+		#card.next-with-qr #primary { grid-area:3 / 1; }
+		/* Leave room for the page number below the QR caption. */
+		#card.next-with-qr #aside { grid-area:1 / 2 / span 3; padding-bottom:24px; }
 		#invalid { display:none; font-size:32px; color:#fff; background:#7b1e28; border-radius:18px; padding:24px 30px; }
 		@media (prefers-reduced-motion:no-preference) {
 			#card { animation:arrive .42s ease-out both; }
@@ -148,6 +161,7 @@
 			var aside = document.getElementById('aside');
 			var parsed = httpsUrl(urlValue);
 			var logoParsed = httpsUrl(logoValue);
+			var card = document.getElementById('card');
 			var logo = document.getElementById('logo');
 			var qrElement = document.getElementById('qr');
 			logo.className = '';
@@ -162,6 +176,7 @@
 			if (parsed) renderQr(parsed);
 			aside.className = parsed || logoParsed ? 'visible' : '';
 			document.getElementById('content').className = parsed || logoParsed ? 'with-aside' : '';
+			card.classList.toggle('next-with-qr', card.dataset.pageType === 'next' && !!parsed);
 		}
 
 		function renderSummary(page, primary) {
