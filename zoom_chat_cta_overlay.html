@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Zoom Chat CTA</title>
+    <style>
+        html, body {
+            margin: 0;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .card {
+            --panel: #432818;
+            --headline: #ffe6a7;
+            --detail: #ffe6a7;
+            --accent: #ffe6a7;
+            --headline-size: 3.4vw;
+            --detail-size: 2.25vw;
+            --text-scale: 1;
+            position: fixed;
+            left: 50%;
+            bottom: 4.25vh;
+            transform: translateX(-50%);
+            box-sizing: border-box;
+            width: max-content;
+            min-width: 62vw;
+            max-width: 88vw;
+            min-height: 10.4vw;
+            padding: 1.4vw 3vw 1.4vw 5.4vw;
+            border-radius: 1.9vw;
+            background: linear-gradient(105deg, rgba(0, 0, 0, .14), transparent), var(--panel);
+            box-shadow: 0 .3vw 1.3vw rgba(0, 0, 0, .36);
+            overflow: hidden;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            text-align: left;
+        }
+
+        .card:not([hidden]) {
+            display: grid;
+            align-content: center;
+            gap: .35vw;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 1.55vw auto 1.45vw 2.7vw;
+            width: 1.18vw;
+            border-radius: 999px;
+            background-color: var(--accent);
+            background-image: linear-gradient(180deg, rgba(0, 0, 0, .045),
+                rgba(255, 255, 255, .24) 36%, rgba(255, 255, 255, .12) 65%, rgba(0, 0, 0, .08));
+            box-shadow: 0 .12vw .4vw rgba(0, 0, 0, .24);
+        }
+
+        .line {
+            width: max-content;
+            margin: 0;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
+        #headline {
+            font-size: calc(var(--headline-size) * var(--text-scale));
+            font-weight: 800;
+            color: var(--headline);
+        }
+
+        #detail {
+            font-size: calc(var(--detail-size) * var(--text-scale));
+            font-weight: 600;
+            color: var(--detail);
+        }
+    </style>
+</head>
+<body>
+    <main class="card" hidden>
+        <h1 id="headline" class="line"></h1>
+        <p id="detail" class="line"></p>
+    </main>
+    <script>
+        const card = document.querySelector('.card');
+        const headline = document.getElementById('headline');
+        const detail = document.getElementById('detail');
+
+        function fitText() {
+            if (card.hidden) return;
+            card.style.width = '';
+            card.style.setProperty('--text-scale', '1');
+            // Hold the measured card width while scaling so long text cannot pull the card smaller.
+            card.style.width = card.getBoundingClientRect().width + 'px';
+            const style = getComputedStyle(card);
+            const available = card.getBoundingClientRect().width -
+                parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const widest = Math.max(headline.getBoundingClientRect().width, detail.getBoundingClientRect().width);
+            if (widest > available + 0.5) {
+                card.style.setProperty('--text-scale', String((available - 2) / widest));
+            }
+        }
+
+        function render() {
+            const settings = new URLSearchParams(location.hash.slice(1));
+            for (const line of [headline, detail]) {
+                line.textContent = (settings.get(line.id) || '').replace(/[\r\n\u2028\u2029]+/g, ' ').trim();
+            }
+            for (const field of ['panel', 'headline', 'detail', 'accent']) {
+                const value = settings.get(field + 'Color') || '';
+                if (/^#[0-9a-f]{6}$/i.test(value)) card.style.setProperty('--' + field, value);
+                else card.style.removeProperty('--' + field);
+            }
+            card.hidden = !headline.textContent || !detail.textContent;
+            fitText();
+        }
+
+        render();
+        addEventListener('hashchange', render);
+        addEventListener('resize', fitText);
+    </script>
+</body>
+</html>
