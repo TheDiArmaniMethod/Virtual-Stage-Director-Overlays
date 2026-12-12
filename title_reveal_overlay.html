@@ -198,6 +198,7 @@
         // cap the worst-case URL at ~1066 chars, well under the 2000-char limit.
         const params = new URLSearchParams(window.location.search);
         const requestedY = parseFloat(params.get('positionY'));
+        const requestedFontSize = params.get('fontSize') || '';
 
         const config = {
             title:           params.get('title')                           || '',
@@ -209,7 +210,8 @@
             googleFont:      params.get('googleFont')                      || '',
             fontWeight:      parseInt(params.get('fontWeight'))            || 400,
             color:           params.get('color')                           || '#ffffff',
-            fontSize:        parseFloat(params.get('fontSize'))            || 5,
+            fontSize:        parseFloat(requestedFontSize)                 || 5,
+            fontSizeUnit:    /^\d+(?:\.\d+)?px$/.test(requestedFontSize) ? 'px' : 'vw',
             lineHeight:      parseFloat(params.get('lineHeight'))          || 1.2,
             shadowDistance:  parseInt(params.get('shadowDistance'))        || 5,
             shadowBlur:      parseInt(params.get('shadowBlur'))            || 5,
@@ -255,11 +257,11 @@
             const shadowY = Math.sin(config.shadowDirection * Math.PI / 180) * config.shadowDistance;
             const textShadow = `${shadowX}px ${shadowY}px ${config.shadowBlur}px ${config.shadowColor}`;
             
-            // Apply styles using vw for responsive sizing
+            // Unitless saved sizes retain their original viewport-relative rendering.
             const titleSize = config.fontSize;
             const subtitleSize = config.fontSize * 0.5;
             
-            titleEl.style.fontSize = titleSize + 'vw';
+            titleEl.style.fontSize = titleSize + config.fontSizeUnit;
             titleEl.style.color = config.color;
             titleEl.style.fontWeight = config.fontWeight;
             titleEl.style.fontStyle = config.fontStyle;
@@ -267,7 +269,7 @@
             titleEl.style.lineHeight = config.lineHeight;
             titleEl.style.margin = config.margin + 'px';
             
-            subtitleEl.style.fontSize = subtitleSize + 'vw';
+            subtitleEl.style.fontSize = subtitleSize + config.fontSizeUnit;
             subtitleEl.style.color = config.color;
             subtitleEl.style.fontWeight = config.fontWeight;
             subtitleEl.style.fontStyle = config.fontStyle;
