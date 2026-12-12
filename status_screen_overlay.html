@@ -11,6 +11,13 @@
 			--text: #ffffff;
 			--accent: #ffd166;
 			--muted: rgba(255,255,255,.72);
+			--status-label-text: #11131a;
+			--title-text: var(--text);
+			--subtitle-text: var(--accent);
+			--url-text: var(--muted);
+			--countdown-label-text: var(--muted);
+			--countdown-text: var(--text);
+			--scheduled-time-text: var(--accent);
 		}
 		* { box-sizing: border-box; }
 		html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
@@ -56,7 +63,7 @@
 			background: var(--panel);
 			box-shadow: 0 34px 100px rgba(0,0,0,.42);
 			display: grid;
-			grid-template-columns: 1.35fr .85fr;
+			grid-template-columns: minmax(0, 1.35fr) minmax(390px, .85fr);
 			gap: 72px;
 			align-items: center;
 		}
@@ -69,7 +76,7 @@
 			padding: 8px 18px;
 			border-radius: 999px;
 			background: var(--accent);
-			color: #11131a;
+			color: var(--status-label-text);
 			font-size: 20px;
 			font-weight: 800;
 			letter-spacing: .08em;
@@ -82,25 +89,37 @@
 		}
 		#event-name {
 			margin: 0;
+			color: var(--title-text);
 			font-size: clamp(64px, 5.2vw, 104px);
 			line-height: .98;
 			letter-spacing: -.045em;
-			overflow-wrap: anywhere;
+			white-space: nowrap;
 		}
 		#organization {
 			margin: 24px 0 0;
-			color: var(--accent);
+			color: var(--subtitle-text);
 			font-size: 31px;
 			font-weight: 650;
 			letter-spacing: .02em;
 		}
-		#instructions {
+		#instructions, #website {
 			margin: 42px 0 0;
 			max-width: 900px;
 			color: var(--muted);
 			font-size: 28px;
 			line-height: 1.38;
+			overflow-wrap: anywhere;
 		}
+		#website { color: var(--url-text); }
+		#instructions:not([hidden]) + #website { margin-top: 12px; }
+		#status-aside { display: grid; gap: 24px; justify-items: center; min-width: 0; }
+		#status-aside[hidden] { display: none; }
+		#website-qr {
+			display: block;
+			width: clamp(130px, 12vw, 230px);
+			height: auto;
+		}
+		#website-qr[hidden] { display: none; }
 		#timer-block {
 			min-width: 390px;
 			padding: 48px 38px;
@@ -110,7 +129,7 @@
 			text-align: center;
 		}
 		#countdown-label {
-			color: var(--muted);
+			color: var(--countdown-label-text);
 			font-size: 24px;
 			font-weight: 700;
 			letter-spacing: .05em;
@@ -118,15 +137,16 @@
 		}
 		#countdown {
 			margin: 14px 0;
-			color: var(--text);
+			color: var(--countdown-text);
 			font-size: 104px;
 			font-variant-numeric: tabular-nums;
 			font-weight: 800;
 			line-height: 1;
 			letter-spacing: -.045em;
+			white-space: nowrap;
 		}
 		#scheduled {
-			color: var(--accent);
+			color: var(--scheduled-time-text);
 			font-size: 21px;
 			line-height: 1.35;
 		}
@@ -175,7 +195,10 @@
 		body[data-layout="lower"] #music-status { font-size: 17px; }
 		body[data-layout="lower"] #event-name { font-size: 54px; line-height: 1.02; }
 		body[data-layout="lower"] #organization { margin-top: 10px; font-size: 22px; }
-		body[data-layout="lower"] #instructions { margin-top: 16px; font-size: 21px; }
+		body[data-layout="lower"] #instructions,
+		body[data-layout="lower"] #website { margin-top: 16px; font-size: 21px; }
+		body[data-layout="lower"] #status-aside:not([hidden]) { display: flex; align-items: center; gap: 16px; }
+		body[data-layout="lower"] #website-qr { width: 132px; }
 		body[data-layout="lower"] #timer-block {
 			min-width: 340px;
 			padding: 22px 30px;
@@ -185,6 +208,54 @@
 		body[data-layout="lower"] #countdown { margin: 6px 0; font-size: 66px; }
 		body[data-layout="lower"] #scheduled { font-size: 16px; }
 		body[data-layout="lower"] #progress-track { margin-top: 14px; }
+		body #panel[data-side="none"] { grid-template-columns: minmax(0, 1fr); }
+		body #panel[data-side="qr"] { grid-template-columns: minmax(0, 1fr) auto; }
+		body #panel[data-layout="website-card"] {
+			min-height: min(740px, calc(100% - 72px));
+			padding: clamp(28px, 4.45vh, 48px) 86px clamp(36px, 5.2vh, 56px);
+			grid-template-columns: minmax(0, 1fr) auto;
+			grid-template-rows: repeat(4, auto) minmax(28px, var(--before-website, 1fr)) auto
+				minmax(0, var(--after-website, 0fr));
+			gap: 0 42px;
+			align-items: start;
+		}
+		body #panel[data-layout="website-card"][data-side="none"] { grid-template-columns: minmax(0, 1fr); }
+		#panel[data-layout="website-card"] .copy { display: contents; }
+		#panel[data-layout="website-card"] .status-row,
+		#panel[data-layout="website-card"] #event-name,
+		#panel[data-layout="website-card"] #organization,
+		#panel[data-layout="website-card"] #instructions,
+		#panel[data-layout="website-card"] #website { grid-column: 1 / -1; }
+		#panel[data-layout="website-card"] .status-row {
+			grid-row: 1;
+			margin-bottom: clamp(30px, 4.65vh, 50px);
+		}
+		#panel[data-layout="website-card"] #event-name { grid-row: 2; }
+		#panel[data-layout="website-card"] #organization { grid-row: 3; margin-top: 26px; }
+		#panel[data-layout="website-card"] #instructions { grid-row: 4; margin-top: 24px; }
+		#panel[data-layout="website-card"] #website {
+			grid-row: 6;
+			align-self: center;
+			margin: 0;
+		}
+		#panel[data-layout="website-card"]:not([data-side="none"]) #website { grid-column: 1; }
+		#panel[data-layout="website-card"] #status-aside { grid-area: 6 / 2; justify-self: end; }
+		#panel[data-layout="website-card"] #status-aside:not([hidden]) {
+			display: flex;
+			align-items: center;
+			gap: clamp(12px, 1.25vw, 24px);
+		}
+		#panel[data-layout="website-card"] #website-qr { width: clamp(130px, 18vh, 195px); }
+		#panel[data-layout="website-card"] #timer-block {
+			width: clamp(210px, 18vw, 350px);
+			min-width: 0;
+			padding: clamp(14px, 2.1vh, 22px) clamp(14px, 1.25vw, 24px);
+			border-radius: 20px;
+		}
+		#panel[data-layout="website-card"] #countdown { margin: 8px 0; font-size: clamp(42px, 3.75vw, 72px); }
+		#panel[data-layout="website-card"] #countdown-label,
+		#panel[data-layout="website-card"] #scheduled { font-size: clamp(14px, 1vw, 18px); }
+		#panel[data-layout="website-card"] #progress-track { margin-top: 12px; }
 		@keyframes breathe {
 			0%, 100% { transform: scale(.96); opacity: .28; }
 			50% { transform: scale(1.04); opacity: .58; }
@@ -204,17 +275,22 @@
 				<h1 id="event-name"></h1>
 				<p id="organization"></p>
 				<p id="instructions"></p>
+				<p id="website" hidden></p>
 			</section>
-			<section id="timer-block" aria-live="polite">
-				<div id="countdown-label"></div>
-				<div id="countdown"></div>
-				<div id="scheduled"></div>
-				<div id="progress-track"><div id="progress"></div></div>
-			</section>
+			<div id="status-aside" hidden>
+				<section id="timer-block" aria-live="polite">
+					<div id="countdown-label"></div>
+					<div id="countdown"></div>
+					<div id="scheduled"></div>
+					<div id="progress-track"><div id="progress"></div></div>
+				</section>
+				<img id="website-qr" alt="QR code for the website shown on this card" hidden>
+			</div>
 		</main>
 		<div id="invalid">Status Screen configuration unavailable</div>
 	</div>
 
+	<script src="qrcode.js"></script>
 	<script>
 	(function() {
 		'use strict';
@@ -223,7 +299,8 @@
 			starting: { label: 'Starting Soon', countdown: 'Starting in', complete: 'Ready to begin', time: 'Scheduled start' },
 			intermission: { label: 'Intermission', countdown: 'Returning in', complete: 'Returning shortly', time: 'Scheduled return' },
 			brb: { label: 'Be Right Back', countdown: 'Returning in', complete: 'Returning shortly', time: 'Scheduled return' },
-			ending: { label: 'Ending Soon', countdown: 'Ending in', complete: 'Wrapping up now', time: 'Scheduled end' }
+			ending: { label: 'Ending Soon', countdown: 'Ending in', complete: 'Wrapping up now', time: 'Scheduled end' },
+			offer: { label: 'Limited Time Offer', countdown: 'Offer Ends In', complete: 'Offer Ended', time: 'Offer Ends' }
 		};
 		var timerHandle = null;
 		var unloading = false;
@@ -247,6 +324,48 @@
 
 		function color(value, fallback) {
 			return /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback;
+		}
+
+		function httpsWebsite(value) {
+			var raw = text(value, 500);
+			if (!raw || /\s/.test(raw)) return null;
+			try {
+				var url = new URL(raw);
+				return url.protocol === 'https:' && !url.username && !url.password
+					? { href: url.href, text: raw } : null;
+			} catch (_) {
+				return null;
+			}
+		}
+
+		function renderWebsiteQr(website, enabled) {
+			var image = byId('website-qr');
+			image.hidden = true;
+			image.removeAttribute('src');
+			if (!website || !enabled || typeof qrcode !== 'function') return false;
+			try {
+				var qr = qrcode(0, 'M');
+				qr.addData(website.href, 'Byte');
+				qr.make();
+				image.src = qr.createDataURL(4, 16);
+				image.hidden = false;
+				return true;
+			} catch (_) {
+				return false;
+			}
+		}
+
+		function fitSingleLine(element) {
+			element.style.fontSize = '';
+			if (element.clientWidth > 2 && element.scrollWidth > element.clientWidth) {
+				var fontSize = parseFloat(window.getComputedStyle(element).fontSize);
+				element.style.fontSize = fontSize * (element.clientWidth - 2) / element.scrollWidth + 'px';
+			}
+		}
+
+		function fitText() {
+			fitSingleLine(byId('event-name'));
+			fitSingleLine(byId('countdown'));
 		}
 
 		function validPayload(payload) {
@@ -306,6 +425,13 @@
 			document.documentElement.style.setProperty('--panel', color(theme.panel, '#1d2330'));
 			document.documentElement.style.setProperty('--text', color(theme.text, '#ffffff'));
 			document.documentElement.style.setProperty('--accent', color(theme.accent, '#ffd166'));
+			document.documentElement.style.setProperty('--status-label-text', color(theme.statusLabel, '#11131a'));
+			document.documentElement.style.setProperty('--title-text', color(theme.title, 'var(--text)'));
+			document.documentElement.style.setProperty('--subtitle-text', color(theme.subtitle, 'var(--accent)'));
+			document.documentElement.style.setProperty('--url-text', color(theme.url, 'var(--muted)'));
+			document.documentElement.style.setProperty('--countdown-label-text', color(theme.countdownLabel, 'var(--muted)'));
+			document.documentElement.style.setProperty('--countdown-text', color(theme.countdown, 'var(--text)'));
+			document.documentElement.style.setProperty('--scheduled-time-text', color(theme.scheduledTime, 'var(--accent)'));
 			byId('panel').style.display = 'grid';
 			byId('invalid').style.display = 'none';
 			byId('mode-label').textContent = mode.label;
@@ -315,35 +441,55 @@
 			byId('organization').textContent = organization;
 			byId('organization').style.display = organization ? 'block' : 'none';
 			var instructions = text(payload.instructions, 240);
+			var legacyWebsite = httpsWebsite(instructions);
+			var website = httpsWebsite(payload.websiteUrl) || legacyWebsite;
+			if (legacyWebsite && website.href === legacyWebsite.href) instructions = '';
 			byId('instructions').textContent = instructions;
 			byId('instructions').style.display = instructions ? 'block' : 'none';
+			byId('instructions').hidden = !instructions;
+			byId('website').textContent = website ? website.text : '';
+			byId('website').hidden = !website;
+			var hasQr = renderWebsiteQr(website, payload.qrEnabled === true);
 
 			var music = payload.musicStatus === 'playing' ? '♫ Music playing'
 				: payload.musicStatus === 'paused' ? '♫ Music paused' : '';
 			byId('music-status').textContent = music;
 			byId('music-status').style.display = music ? 'block' : 'none';
 
-			if (payload.targetAt === null) {
-				byId('timer-block').style.display = 'none';
-				return;
-			}
-			byId('timer-block').style.display = 'block';
+			var hasTimer = payload.targetAt !== null;
+			byId('timer-block').style.display = hasTimer ? 'block' : 'none';
+			byId('status-aside').hidden = !hasTimer && !hasQr;
+			var panel = byId('panel');
+			panel.dataset.side = hasTimer ? 'timer' : hasQr ? 'qr' : 'none';
+			panel.dataset.layout = payload.layout === 'fullscreen' && website ? 'website-card' : '';
+			var position = payload.websitePosition;
+			var before = Number.isInteger(position) && position >= 0 && position <= 100 ? position / 100 : 1;
+			panel.style.setProperty('--before-website', before + 'fr');
+			panel.style.setProperty('--after-website', (1 - before) + 'fr');
+			fitSingleLine(byId('event-name'));
+			if (!hasTimer) return;
 			byId('scheduled').textContent = mode.time + ': ' + formatTarget(payload.targetAt);
+			var countdown = byId('countdown');
+			var countdownLength = 0;
 			var initialRemaining = Math.max(1, Number(payload.initialDurationMs) || payload.targetAt - Date.now());
 
 			function updateCountdown() {
 				if (unloading || generation !== renderGeneration) return;
 				var remaining = payload.targetAt - Date.now();
+				var displayed = formatRemaining(remaining);
+				countdown.textContent = displayed;
+				if (countdownLength !== displayed.length) {
+					fitSingleLine(countdown);
+					countdownLength = displayed.length;
+				}
 				if (remaining <= 0) {
 					byId('countdown-label').textContent = mode.complete;
-					byId('countdown').textContent = '00:00';
 					byId('progress').style.width = '0%';
 					if (timerHandle !== null) clearInterval(timerHandle);
 					timerHandle = null;
 					return;
 				}
 				byId('countdown-label').textContent = mode.countdown;
-				byId('countdown').textContent = formatRemaining(remaining);
 				byId('progress').style.width =
 					Math.max(0, Math.min(100, remaining / initialRemaining * 100)).toFixed(2) + '%';
 			}
@@ -357,9 +503,11 @@
 			unloading = true;
 			stopTimer();
 			window.removeEventListener('hashchange', render);
+			window.removeEventListener('resize', fitText);
 		}
 
 		window.addEventListener('hashchange', render);
+		window.addEventListener('resize', fitText);
 		window.addEventListener('beforeunload', unload);
 		render();
 	})();
