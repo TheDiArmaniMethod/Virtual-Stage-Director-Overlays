@@ -197,6 +197,11 @@
         // maxlength constraints in title_reveal_pi.html (title: 200, sentence: 500)
         // cap the worst-case URL at ~1066 chars, well under the 2000-char limit.
         const params = new URLSearchParams(window.location.search);
+        function integerParam(name, fallback) {
+            const value = parseInt(params.get(name), 10);
+            return Number.isFinite(value) ? value : fallback;
+        }
+
         const requestedY = parseFloat(params.get('positionY'));
         const requestedFontSize = params.get('fontSize') || '';
 
@@ -213,13 +218,13 @@
             fontSize:        parseFloat(requestedFontSize)                 || 5,
             fontSizeUnit:    /^\d+(?:\.\d+)?px$/.test(requestedFontSize) ? 'px' : 'vw',
             lineHeight:      parseFloat(params.get('lineHeight'))          || 1.2,
-            shadowDistance:  parseInt(params.get('shadowDistance'))        || 5,
-            shadowBlur:      parseInt(params.get('shadowBlur'))            || 5,
+            shadowDistance:  integerParam('shadowDistance', 5),
+            shadowBlur:      integerParam('shadowBlur', 5),
             shadowSize:      parseInt(params.get('shadowSize'))            || 0,
-            shadowDirection: parseInt(params.get('shadowDirection'))       || 45,
+            shadowDirection: integerParam('shadowDirection', 45),
             shadowColor:     params.get('shadowColor')                     || '#000000',
             margin:          parseInt(params.get('margin'))                || 0,
-            positionX:       parseInt(params.get('positionX'))             || 50,
+            positionX:       integerParam('positionX', 50),
             positionY:       Number.isFinite(requestedY) ? Math.max(0, Math.min(100, requestedY)) : 50
         };
 
