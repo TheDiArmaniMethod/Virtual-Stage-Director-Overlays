@@ -64,7 +64,7 @@
     </div>
 
     <script>
-        const params = new URLSearchParams(window.location.search);
+        const params = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
         
         const personName = params.get('personName') || 'Christopher di Armani';
         const jobTitle = params.get('jobTitle') || 'Founder, The Di Armani Method for Non-Fiction Writers';

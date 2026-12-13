@@ -156,7 +156,7 @@
     </div>
 
     <script>
-        const params = new URLSearchParams(window.location.search);
+        const params = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
 
         // Poll content
         const question  = params.get('question')  || 'What is your question?';
@@ -243,7 +243,7 @@
             banner.classList.add('show');
             bannerRevealed = true;
 
-            console.log('[Poll] Reveal banner shown — correct answer:', idx);
+            console.log('[Poll] Reveal banner shown');
         }
 
         // ── OBS WebSocket connection — listens for poll_reveal custom events ──

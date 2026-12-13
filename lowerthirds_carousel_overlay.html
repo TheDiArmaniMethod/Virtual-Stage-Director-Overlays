@@ -78,7 +78,7 @@
 // ============================================================================
 
 function init() {
-	const params = new URLSearchParams(window.location.search);
+	const params = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
 
 	// ── Read all messages from URL params ────────────────────────────────────
 	const messages = [];

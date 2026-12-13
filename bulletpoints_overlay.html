@@ -74,7 +74,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font
 <div id="stage"></div>
 <script>
 (function(){
-  const P=new URLSearchParams(location.search);
+  const P=new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
   const p=(k,d)=>P.get(k)??d;
 
   const items=[];

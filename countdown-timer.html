@@ -74,7 +74,7 @@
 
     <script>
         function getUrlParameter(name) {
-            const urlParams = new URLSearchParams(window.location.search);
+            const urlParams = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
             return urlParams.get(name);
         }
 

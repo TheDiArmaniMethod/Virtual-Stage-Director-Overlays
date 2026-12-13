@@ -495,7 +495,6 @@ function loadSettingsFromURL() {
 
 	console.log('[Wheel FS Overlay] Loaded participant count:', wheelState.names.length,
 		'decoded payload bytes:', fragmentResult.decodedBytes);
-	console.log('[Wheel FS Overlay] Settings:', wheelState.settings);
 	return true;
 }
 
@@ -608,7 +607,6 @@ function spinWheel(winner) {
 		return false;
 	}
 
-	console.log('[Wheel FS Overlay] Target participant index:', targetWinnerIndex);
 
 	// Calculate rotation to land on this winner
 	const anglePerSegment = 360 / wheelState.names.length;
@@ -630,7 +628,6 @@ function spinWheel(winner) {
 	wheelState.spinStartTime = Date.now();
 	wheelState.hasSpunOnce = true;
 
-	console.log('[Wheel FS Overlay] Will rotate by:', targetRotation, 'degrees');
 
 	// Start click sounds
 	startClickSounds();

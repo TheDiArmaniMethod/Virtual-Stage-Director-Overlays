@@ -89,7 +89,7 @@ var currentSpeed = 80;
 var textEl;
 
 function init() {
-	var params    = new URLSearchParams(window.location.search);
+	var params    = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
 	var logoUrl   = params.get('logoUrl')   || '';
 	var separator      = params.get('separator')      || ' | ';
 	currentSpeed       = parseFloat(params.get('speed') || '80');

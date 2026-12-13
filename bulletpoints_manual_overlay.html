@@ -21,7 +21,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 <script>
 (function(){
   'use strict';
-  const params=new URLSearchParams(location.search);
+  const params=new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
   const value=(key,fallback)=>params.get(key)??fallback;
   const sessionId=value('sessionId','');
   const connectionGeneration=Number(value('connectionGeneration','-1'));

@@ -178,7 +178,7 @@
         const container = document.getElementById('chat-container');
         
         // Read URL parameters
-        const urlParams = new URLSearchParams(window.location.search);
+        const urlParams = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
         
         const displayName = urlParams.get('name') || 'The Wolf Pack Mentors';
         const chatMessage = urlParams.get('msg') || 'You can survive as a Lone Wolf, but you can only thrive with The Pack.';
