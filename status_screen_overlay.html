@@ -327,7 +327,8 @@
 		}
 
 		function httpsWebsite(value) {
-			var raw = text(value, 500);
+			// The plugin sends the serialized URL, which may exceed 500 input characters.
+			var raw = typeof value === 'string' ? value.trim() : '';
 			if (!raw || /\s/.test(raw)) return null;
 			try {
 				var url = new URL(raw);
@@ -342,7 +343,7 @@
 			var image = byId('website-qr');
 			image.hidden = true;
 			image.removeAttribute('src');
-			if (!website || !enabled || typeof qrcode !== 'function') return false;
+			if (!website || !enabled || website.href.length > 2331 || typeof qrcode !== 'function') return false;
 			try {
 				var qr = qrcode(0, 'M');
 				qr.addData(website.href, 'Byte');
@@ -441,9 +442,11 @@
 			byId('organization').textContent = organization;
 			byId('organization').style.display = organization ? 'block' : 'none';
 			var instructions = text(payload.instructions, 240);
-			var legacyWebsite = httpsWebsite(instructions);
-			var website = httpsWebsite(payload.websiteUrl) || legacyWebsite;
-			if (legacyWebsite && website.href === legacyWebsite.href) instructions = '';
+			var rawInstructions = typeof payload.instructions === 'string' ? payload.instructions.trim() : '';
+			var legacyWebsite = rawInstructions.length <= 240 ? httpsWebsite(rawInstructions) : null;
+			var explicit = payload.websiteUrl != null && String(payload.websiteUrl).trim() !== '';
+			var website = explicit ? httpsWebsite(payload.websiteUrl) : legacyWebsite;
+			if (website && legacyWebsite && website.href === legacyWebsite.href) instructions = '';
 			byId('instructions').textContent = instructions;
 			byId('instructions').style.display = instructions ? 'block' : 'none';
 			byId('instructions').hidden = !instructions;
