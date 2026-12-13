@@ -58,7 +58,7 @@
     </style>
 </head>
 <body>
-    <div class="lower-third-container" id="lowerThird">
+    <div class="lower-third-container" id="lowerThird" style="display:none">
         <div class="name-box" id="nameBox"></div>
         <div class="title-box" id="titleBox"></div>
     </div>
@@ -66,8 +66,8 @@
     <script>
         const params = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : location.search);
         
-        const personName = params.get('personName') || 'Christopher di Armani';
-        const jobTitle = params.get('jobTitle') || 'Founder, The Di Armani Method for Non-Fiction Writers';
+        const personName = (params.get('personName') || '').trim();
+        const jobTitle = personName ? (params.get('jobTitle') || '').trim() : '';
         
         const nameBackgroundColor = params.get('nameBackgroundColor') || '#220901';
         const nameTextColor = params.get('nameTextColor') || '#ffe6a7';
@@ -95,7 +95,9 @@
         titleBox.style.color = titleTextColor;
         titleBox.style.border = `${titleBorderWidth}px solid ${titleTextColor}`;
         
-        console.log('[Lower Third] Overlay rendered and ready for OBS transitions');
+        // Reveal only after applying the content. An omitted title takes no space.
+        titleBox.style.display = jobTitle ? 'inline-block' : 'none';
+        container.style.display = personName ? 'flex' : 'none';
     </script>
 </body>
 </html>
