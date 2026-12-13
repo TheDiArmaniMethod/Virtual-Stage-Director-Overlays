@@ -783,7 +783,7 @@ function startClickSounds() {
 		try {
 			wheelState.audioContext = new (window.AudioContext || window.webkitAudioContext)();
 		} catch (e) {
-			console.warn('[Wheel] AudioContext unavailable, spinning without sound:', e);
+			console.warn('[Wheel] AudioContext unavailable, spinning without sound');
 			return;
 		}
 	}

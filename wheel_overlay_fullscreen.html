@@ -554,8 +554,6 @@ function initContainerPosition() {
  */
 function enterStageAnimation() {
 	var pos = getStagePositions(wheelState.settings.enterStage);
-	console.log('[Wheel FS] enterStageAnimation — direction:', wheelState.settings.enterStage,
-	            '| prop:', pos.prop, '| offScreen:', pos.offScreen, '→ rest:', pos.rest);
 	var container = document.getElementById('wheelContainer');
 	document.getElementById('winnerBanner').style.left = pos.bannerLeft;
 
@@ -895,7 +893,7 @@ function startClickSounds() {
 		try {
 			wheelState.audioContext = new (window.AudioContext || window.webkitAudioContext)();
 		} catch (e) {
-			console.warn('[Wheel FS] AudioContext unavailable, spinning without sound:', e);
+			console.warn('[Wheel FS] AudioContext unavailable, spinning without sound');
 			return;
 		}
 	}
