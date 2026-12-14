@@ -18,51 +18,77 @@
 		html, body { width:100%; height:100%; margin:0; overflow:hidden; background:transparent; color:var(--text); font-family:Inter,"Segoe UI",Arial,sans-serif; }
 		body { padding:50px 86px; }
 		#stage { position:relative; width:100%; height:100%; display:flex; align-items:flex-end; justify-content:center; }
-		#card { position:relative; width:min(1540px,100%); max-height:calc(100vh - 100px); padding:42px 64px 48px; border:3px solid var(--accent); border-radius:42px; background:var(--panel); box-shadow:0 32px 90px rgba(0,0,0,.45); display:flex; flex-direction:column; justify-content:flex-start; }
-		#page-content { width:100%; }
+		#card {
+			--qr-size:clamp(216px,16vw,264px);
+			--counter-space:120px;
+			position:relative;
+			width:min(1540px,100%);
+			/* Leave 38px above and below the centered QR code on short cards. */
+			min-height:calc(var(--qr-size) + 76px);
+			max-height:calc(100vh - 100px);
+			padding:14px 64px;
+			border:3px solid var(--accent);
+			border-radius:42px;
+			background:var(--panel);
+			box-shadow:0 32px 90px rgba(0,0,0,.45);
+			display:flex;
+			flex-direction:column;
+		}
+		#page-content { width:100%; display:grid; grid-template-columns:minmax(0,1fr); align-items:start; }
 		#page-content.page-fade-out { opacity:0; transform:translateY(10px); }
-		#eyebrow { margin:0 0 18px; color:var(--accent); font-size:26px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
-		#heading { margin:0 0 28px; font-size:72px; line-height:1.06; letter-spacing:-.025em; overflow-wrap:anywhere; }
-		#content { display:grid; grid-template-columns:minmax(0,1fr); gap:22px; font-size:36px; line-height:1.36; }
-		#content.with-aside { grid-template-columns:minmax(0,1fr) 360px; align-items:center; gap:58px; }
-		#primary { min-width:0; }
-		#primary p { margin:0 0 20px; white-space:pre-wrap; overflow-wrap:anywhere; }
-		#primary p.summary-sentence { padding-top:26px; }
+		#eyebrow { margin:22px 0 14px; color:var(--accent); font-size:26px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+		#heading { margin:0 0 20px; font-size:72px; line-height:1.06; letter-spacing:-.025em; overflow-wrap:anywhere; }
+		#content { display:contents; font-size:36px; line-height:1.36; }
+		#primary { min-width:0; padding:0 var(--counter-space) 12px 0; }
+		#primary p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+		#primary p + p { margin-top:16px; }
+		#primary p.summary-sentence { padding-top:16px; }
 		ul { margin:0; padding:0; list-style:none; display:grid; gap:17px; }
 		li { position:relative; padding-left:38px; overflow-wrap:anywhere; }
 		li::before { content:""; position:absolute; left:0; top:.55em; width:13px; height:13px; border-radius:50%; background:var(--accent); }
-		.resource { margin-bottom:22px; padding:18px 24px; border-left:7px solid var(--accent); border-radius:0 16px 16px 0; background:rgba(255,255,255,.055); }
-		.resource-title { display:block; font-size:34px; font-weight:800; }
-		.resource-url, #visible-url { display:block; margin-top:6px; color:var(--accent); font-size:25px; overflow-wrap:anywhere; }
-		.credit-group { margin-bottom:22px; }
+		.resource { padding:12px 20px; border-left:7px solid var(--accent); border-radius:0 16px 16px 0; background:rgba(255,255,255,.055); }
+		.resource-title { display:block; font-size:clamp(26px,2vw,34px); font-weight:800; overflow-wrap:anywhere; }
+		.resource-url { display:block; color:var(--accent); font-size:25px; overflow-wrap:anywhere; }
+		.resource:not(:only-child) { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 24px; padding-block:2px; }
+		.resource:not(:only-child) .resource-title { font-size:clamp(23px,1.75vw,30px); line-height:1.1; }
+		.resource + .resource { margin-top:4px; }
 		.credit-label { color:var(--accent); font-size:23px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 		.credit-line { margin-top:6px; font-size:32px; overflow-wrap:anywhere; }
 		#card[data-page-type="credits"] #primary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 48px; }
-		#card[data-page-type="credits"] .credit-group { margin-bottom:0; }
 		.meta { color:var(--accent); font-weight:700; }
+		#card[data-page-type="thanks"] #primary { display:flex; flex-wrap:wrap; align-items:baseline; gap:14px 24px; }
+		#card[data-page-type="thanks"] #primary p { margin:0; }
+		#card[data-page-type="thanks"] #primary p:not(.meta,.resource-url) { flex-basis:100%; }
+
+		/* The QR code or logo spans the heading and body, leaving the counter clear. */
+		#card:is([data-page-type="resources"],.next-with-qr) #page-content { flex-grow:1; }
+		#page-content:has(.with-aside) {
+			grid-template-columns:minmax(0,1fr) 360px;
+			grid-template-rows:auto auto 1fr;
+			column-gap:58px;
+			padding-right:var(--counter-space);
+		}
+		#page-content:has(.with-aside) #heading { text-wrap:balance; }
+		#content.with-aside #primary { padding-right:0; }
 		#aside { display:none; text-align:center; }
-		#aside.visible { display:block; }
-		#qr { width:336px; height:336px; margin:0 auto 14px; padding:16px; background:#fff; display:grid; }
+		#aside.visible { display:block; grid-area:1 / 2 / span 3; align-self:center; }
+		#qr { width:var(--qr-size); height:var(--qr-size); margin:0 auto; padding:16px; background:#fff; display:grid; }
 		.qr-row { display:flex; flex:1; }
 		.qr-cell { flex:1; }
 		.qr-cell.dark { background:#000; }
 		.qr-cell.light { background:#fff; }
-		#logo { display:none; max-width:320px; max-height:270px; margin:0 auto 24px; object-fit:contain; }
+		#logo { display:none; max-width:min(320px,100%); max-height:var(--qr-size); margin:0 auto; object-fit:contain; }
 		#logo.visible { display:block; }
 		#counter { position:absolute; right:54px; bottom:34px; color:var(--text); opacity:.7; font-size:24px; font-weight:700; letter-spacing:.08em; }
-		#card.next-with-qr #page-content {
-			display:grid;
-			grid-template-columns:minmax(0,1fr) 360px;
-			grid-template-rows:auto auto 1fr;
-			column-gap:58px;
-			align-items:start;
+		@media (max-width:1712px) {
+			#card { --counter-space:100px; padding-inline:3.3vw; }
+			#heading { font-size:4.2vw; }
+			#primary { font-size:2.1vw; padding-bottom:6px; }
+			#page-content:has(.with-aside) { grid-template-columns:minmax(0,1fr) 320px; column-gap:32px; }
+			.resource-url { font-size:clamp(20px,1.5vw,25px); }
+			.resource { padding:8px 14px; }
+			#counter { right:34px; }
 		}
-		#card.next-with-qr #content { display:contents; }
-		#card.next-with-qr #eyebrow { grid-area:1 / 1; }
-		#card.next-with-qr #heading { grid-area:2 / 1; text-wrap:balance; }
-		#card.next-with-qr #primary { grid-area:3 / 1; }
-		/* Leave room for the page number below the QR caption. */
-		#card.next-with-qr #aside { grid-area:1 / 2 / span 3; padding-bottom:24px; }
 		#invalid { display:none; font-size:32px; color:#fff; background:#7b1e28; border-radius:18px; padding:24px 30px; }
 		@media (prefers-reduced-motion:no-preference) {
 			#card { animation:arrive .42s ease-out both; }
@@ -82,7 +108,6 @@
 					<aside id="aside">
 						<img id="logo" alt="">
 						<div id="qr" aria-label="QR code"></div>
-						<div id="visible-url"></div>
 					</aside>
 				</div>
 			</div>
@@ -167,7 +192,6 @@
 			logo.className = '';
 			logo.removeAttribute('src');
 			qrElement.style.display = parsed ? 'grid' : 'none';
-			document.getElementById('visible-url').textContent = parsed ? visibleAddress(urlValue, parsed) : '';
 			if (logoParsed) {
 				logo.referrerPolicy = 'no-referrer';
 				logo.src = logoParsed.href;
@@ -208,10 +232,17 @@
 
 		function renderCredits(page, primary) {
 			(page.groups || []).forEach(function(group) {
+				var label = text(group.label, 60);
+				var lines = group.lines || [];
+				if (/^hosts?$/i.test(label)) {
+					lines = lines.filter(function(line) { return text(line, 140); });
+					if (!lines.length) return;
+					label = lines.length === 1 ? 'Host' : 'Hosts';
+				}
 				var wrapper = document.createElement('div');
 				wrapper.className = 'credit-group';
-				appendText(wrapper, 'div', text(group.label, 60), 'credit-label');
-				(group.lines || []).forEach(function(line) {
+				appendText(wrapper, 'div', label, 'credit-label');
+				lines.forEach(function(line) {
 					appendText(wrapper, 'div', text(line, 140), 'credit-line');
 				});
 				primary.appendChild(wrapper);
